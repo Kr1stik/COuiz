@@ -48,5 +48,6 @@ Start the application:
 
 Bash
 npx expo start
-👥 Authors
+👥
+Authors
 Kr1stik
