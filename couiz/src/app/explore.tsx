@@ -10,11 +10,12 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { apiService } from '../services/api';
 import { CodeSnippet } from '../types/api';
 import { useDrawer } from '../context/DrawerContext';
-import { Fonts } from '../constants/theme';
+import { Fonts, SkoutTheme, ThemeColors, TouchTarget } from '../constants/theme';
 
 export default function ExploreScreen() {
   const router = useRouter();
@@ -88,10 +89,10 @@ export default function ExploreScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Header */}
+        {/* Header Bar */}
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.hamburgerButton} onPress={toggleDrawer}>
-            <Text style={styles.hamburgerIcon}>☰</Text>
+          <TouchableOpacity style={styles.hamburgerButton} onPress={toggleDrawer} activeOpacity={0.8}>
+            <Feather name="menu" size={22} color={ThemeColors.lightGreen} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Code Snippet Library</Text>
         </View>
@@ -102,25 +103,26 @@ export default function ExploreScreen() {
 
         {loading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#598631" />
+            <ActivityIndicator size="large" color={ThemeColors.mustardYellow} />
             <Text style={styles.loadingText}>Fetching saved snippets from database...</Text>
           </View>
         ) : snippets.length === 0 ? (
           /* Empty State */
           <View style={styles.emptyCard}>
+            <Feather name="code" size={36} color={ThemeColors.lightGreen} style={{ marginBottom: 12 }} />
             <Text style={styles.emptyTitle}>No Snippets Saved Yet</Text>
             <Text style={styles.emptySubtitle}>
               Submit your first code snippet on the Dashboard to get instant AI analysis!
             </Text>
-            <TouchableOpacity
-              style={styles.createButton}
-              onPress={() => router.push('/')}
-            >
-              <Text style={styles.createButtonText}>Submit New Snippet</Text>
+            <TouchableOpacity style={styles.createButton} onPress={() => router.push('/')} activeOpacity={0.8}>
+              <View style={styles.buttonRow}>
+                <Text style={styles.createButtonText}>Submit New Snippet</Text>
+                <Feather name="plus-circle" size={18} color="#FFFFFF" />
+              </View>
             </TouchableOpacity>
           </View>
         ) : (
-          /* Live Snippets List with Solid Filled Badge and Actions */
+          /* Live Snippets List with Skout Colors and Feather Icons */
           <View style={styles.snippetList}>
             {snippets.map((item) => (
               <View key={item.id} style={styles.snippetCard}>
@@ -133,7 +135,7 @@ export default function ExploreScreen() {
                   </Text>
                 </View>
 
-                <TouchableOpacity onPress={() => handleOpenSnippet(item.id)}>
+                <TouchableOpacity onPress={() => handleOpenSnippet(item.id)} activeOpacity={0.8}>
                   <Text style={styles.codeSnippetPreview} numberOfLines={4}>
                     {item.code_content}
                   </Text>
@@ -144,16 +146,27 @@ export default function ExploreScreen() {
                     style={styles.deleteButtonSolid}
                     onPress={() => handleDeleteSnippet(item.id)}
                     disabled={deletingId === item.id}
+                    activeOpacity={0.8}
                   >
                     {deletingId === item.id ? (
                       <ActivityIndicator size="small" color="#FFFFFF" />
                     ) : (
-                      <Text style={styles.deleteButtonText}>Delete Prompt</Text>
+                      <View style={styles.buttonRow}>
+                        <Feather name="trash-2" size={14} color="#FFFFFF" />
+                        <Text style={styles.deleteButtonText}>Delete Prompt</Text>
+                      </View>
                     )}
                   </TouchableOpacity>
 
-                  <TouchableOpacity style={styles.viewQuizButtonSolid} onPress={() => handleOpenSnippet(item.id)}>
-                    <Text style={styles.viewQuizText}>View Explanation & 10 Quiz Questions →</Text>
+                  <TouchableOpacity
+                    style={styles.viewQuizButtonSolid}
+                    onPress={() => handleOpenSnippet(item.id)}
+                    activeOpacity={0.8}
+                  >
+                    <View style={styles.buttonRow}>
+                      <Text style={styles.viewQuizText}>View Explanation & 10 Quiz Questions</Text>
+                      <Feather name="arrow-right" size={16} color="#FFFFFF" />
+                    </View>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -168,14 +181,12 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#121212',
+    backgroundColor: ThemeColors.bgDark,
   },
   container: {
-    padding: 20,
+    padding: 24,
     width: '100%',
-    maxWidth: 1200,
+    maxWidth: 1000,
     alignSelf: 'center',
     flexGrow: 1,
   },
@@ -188,26 +199,24 @@ const styles = StyleSheet.create({
   hamburgerButton: {
     width: 44,
     height: 44,
-    borderRadius: 12,
-    backgroundColor: '#242424',
+    borderRadius: 14,
+    backgroundColor: ThemeColors.cardBg,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  hamburgerIcon: {
-    fontSize: 22,
-    color: '#3797C9',
   },
   headerTitle: {
     fontSize: 22,
     fontFamily: Fonts.header,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   subtitle: {
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
-    marginBottom: 20,
+    color: ThemeColors.textMuted,
+    marginBottom: 24,
     lineHeight: 20,
   },
   loadingContainer: {
@@ -218,35 +227,37 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
   },
   emptyCard: {
-    backgroundColor: '#1E1E1E',
-    borderRadius: 16,
-    padding: 30,
+    backgroundColor: ThemeColors.cardBg,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
+    padding: 32,
     alignItems: 'center',
     marginTop: 10,
   },
   emptyTitle: {
     fontSize: 18,
     fontFamily: Fonts.header,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
     marginBottom: 6,
   },
   emptySubtitle: {
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
-    marginBottom: 20,
+    marginBottom: 22,
   },
   createButton: {
-    backgroundColor: '#598631',
-    paddingVertical: 12,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.rustBrown,
+    paddingVertical: TouchTarget.paddingVertical,
+    paddingHorizontal: TouchTarget.paddingHorizontal,
+    borderRadius: TouchTarget.borderRadius,
   },
   createButtonText: {
     color: '#FFFFFF',
@@ -254,23 +265,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 15,
   },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
   snippetList: {
-    gap: 16,
+    gap: 18,
   },
   snippetCard: {
-    backgroundColor: '#1E1E1E',
-    borderRadius: 16,
-    padding: 18,
-    ...Platform.select({
-      web: { boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.2)' },
-      default: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.2,
-        shadowRadius: 6,
-        elevation: 2,
-      },
-    }),
+    backgroundColor: ThemeColors.cardBg,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
+    borderRadius: 18,
+    padding: 22,
   },
   cardHeader: {
     flexDirection: 'row',
@@ -279,7 +287,7 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   langChipSolid: {
-    backgroundColor: '#3797C9',
+    backgroundColor: ThemeColors.lightGreen,
     paddingVertical: 4,
     paddingHorizontal: 12,
     borderRadius: 12,
@@ -291,18 +299,20 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dateText: {
-    color: '#64748B',
+    color: ThemeColors.textMuted,
     fontSize: 12,
     fontFamily: Fonts.body,
   },
   codeSnippetPreview: {
-    backgroundColor: '#121212',
+    backgroundColor: ThemeColors.inputBg,
     color: '#F8FAFC',
     fontFamily: Fonts.mono,
     fontSize: 13,
-    padding: 12,
-    borderRadius: 10,
-    marginBottom: 14,
+    padding: 14,
+    borderRadius: 12,
+    marginBottom: 16,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
   },
   cardFooter: {
     flexDirection: 'row',
@@ -312,22 +322,21 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   deleteButtonSolid: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     backgroundColor: '#991B1B',
   },
   deleteButtonText: {
     color: '#FFFFFF',
-    fontSize: 12,
+    fontSize: 13,
     fontFamily: Fonts.headerBold,
-    fontWeight: '700',
   },
   viewQuizButtonSolid: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 10,
-    backgroundColor: '#598631',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    backgroundColor: ThemeColors.rustBrown,
   },
   viewQuizText: {
     color: '#FFFFFF',

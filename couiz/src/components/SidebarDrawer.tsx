@@ -12,18 +12,18 @@ import {
   Animated,
   Easing,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useRouter, usePathname } from 'expo-router';
 import { useAuth } from '../context/AuthContext';
 import { useDrawer } from '../context/DrawerContext';
-import { Fonts } from '../constants/theme';
+import { Fonts, ThemeColors, TouchTarget } from '../constants/theme';
 
 export const SidebarDrawer: React.FC = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { userProfile, setShowDisplayNameModal } = useAuth();
+  const { userProfile, setShowDisplayNameModal, logout } = useAuth();
   const { isDrawerOpen, closeDrawer } = useDrawer();
 
-  // 60 FPS Native Driver Animation values for Left-to-Right Overlay Slide
   const slideAnim = useRef(new Animated.Value(-340)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
 
@@ -68,14 +68,12 @@ export const SidebarDrawer: React.FC = () => {
   if (!isDrawerOpen) return null;
 
   const displayName = userProfile?.display_name || userProfile?.username || 'Learner';
-  const email = userProfile?.email || 'demo@couiz.app';
+  const email = userProfile?.email || 'admin@couiz.app';
   const avatarInitial = displayName.charAt(0).toUpperCase();
 
   const navItems = [
-    { name: 'Dashboard', route: '/' },
-    { name: 'Code Snippets', route: '/explore' },
-    { name: 'AI Explanations', route: '/explanation' },
-    { name: 'Quiz Generator', route: '/quiz' },
+    { name: 'Dashboard', route: '/', icon: 'grid' as const },
+    { name: 'Code Snippets Library', route: '/explore', icon: 'code' as const },
   ];
 
   const handleNavigate = (route: string) => {
@@ -96,10 +94,8 @@ export const SidebarDrawer: React.FC = () => {
       onRequestClose={handleClose}
     >
       <Animated.View style={[styles.overlay, { opacity: fadeAnim }]}>
-        {/* Backdrop Press Area to Close Overlay */}
         <Pressable style={styles.backdrop} onPress={handleClose} />
 
-        {/* Left Slide-out Sidebar Drawer Window */}
         <Animated.View
           style={[
             styles.drawerCard,
@@ -119,16 +115,21 @@ export const SidebarDrawer: React.FC = () => {
                   <Text style={styles.displayName}>{displayName}</Text>
                   <Text style={styles.emailText}>{email}</Text>
                 </View>
+                <TouchableOpacity onPress={handleClose} style={styles.closeBtn} activeOpacity={0.8}>
+                  <Feather name="x" size={20} color={ThemeColors.textMuted} />
+                </TouchableOpacity>
               </View>
 
-              {/* Dynamic Stats Row */}
+              {/* Dynamic Stats Row with Vector Icons */}
               <View style={styles.statsRow}>
                 <View style={styles.streakBadge}>
+                  <Feather name="award" size={14} color={ThemeColors.rustBrown} />
                   <Text style={styles.badgeValue}>
                     {userProfile?.current_streak !== undefined ? `${userProfile.current_streak} Day Streak` : '0 Day Streak'}
                   </Text>
                 </View>
                 <View style={styles.xpBadge}>
+                  <Feather name="zap" size={14} color={ThemeColors.mustardYellow} />
                   <Text style={styles.badgeValue}>
                     {userProfile?.total_xp !== undefined ? `${userProfile.total_xp} XP` : '0 XP'}
                   </Text>
@@ -137,8 +138,8 @@ export const SidebarDrawer: React.FC = () => {
 
               <View style={styles.divider} />
 
-              {/* Feature Navigation Links */}
-              <Text style={styles.sectionHeader}>NAVIGATION</Text>
+              {/* Navigation Links with Vector Icons */}
+              <Text style={styles.sectionHeader}>WORKSPACE NAVIGATION</Text>
               <View style={styles.navList}>
                 {navItems.map((item) => {
                   const isActive = pathname === item.route;
@@ -147,7 +148,9 @@ export const SidebarDrawer: React.FC = () => {
                       key={item.route}
                       style={[styles.navItem, isActive && styles.navItemActive]}
                       onPress={() => handleNavigate(item.route)}
+                      activeOpacity={0.8}
                     >
+                      <Feather name={item.icon} size={18} color={isActive ? '#FFFFFF' : ThemeColors.lightGreen} />
                       <Text style={[styles.navText, isActive && styles.navTextActive]}>
                         {item.name}
                       </Text>
@@ -158,16 +161,30 @@ export const SidebarDrawer: React.FC = () => {
 
               <View style={styles.divider} />
 
-              {/* Settings / Profile Action */}
-              <TouchableOpacity style={styles.navItem} onPress={handleEditProfile}>
+              {/* Preferences & Edit Profile */}
+              <TouchableOpacity style={styles.navItem} onPress={handleEditProfile} activeOpacity={0.8}>
+                <Feather name="edit-3" size={18} color={ThemeColors.lightGreen} />
                 <Text style={styles.navText}>Edit Display Name</Text>
+              </TouchableOpacity>
+
+              {/* Requirement 2: Logout button clearing history stack */}
+              <TouchableOpacity
+                style={[styles.navItem, styles.logoutItem]}
+                onPress={() => {
+                  handleClose();
+                  logout();
+                  router.replace('/');
+                }}
+                activeOpacity={0.8}
+              >
+                <Feather name="log-out" size={18} color="#FCA5A5" />
+                <Text style={[styles.navText, { color: '#FCA5A5', fontFamily: Fonts.headerBold }]}>Sign Out</Text>
               </TouchableOpacity>
             </ScrollView>
 
-            {/* Drawer Footer */}
             <View style={styles.drawerFooter}>
-              <Text style={styles.footerText}>The COuiz Project</Text>
-              <Text style={styles.footerSubtext}>Full-Stack AI Platform</Text>
+              <Text style={styles.footerText}>The COuiz Platform</Text>
+              <Text style={styles.footerSubtext}>COuiz Design System</Text>
             </View>
           </SafeAreaView>
         </Animated.View>
@@ -195,9 +212,9 @@ const styles = StyleSheet.create({
     bottom: 0,
     width: '82%',
     maxWidth: 320,
-    backgroundColor: '#161616',
+    backgroundColor: ThemeColors.darkGreen,
     borderRightWidth: 1,
-    borderRightColor: '#2A2A2A',
+    borderRightColor: ThemeColors.cardBorder,
     paddingHorizontal: 20,
     paddingVertical: 10,
     ...Platform.select({
@@ -224,15 +241,15 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   avatarBadge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#985430',
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: ThemeColors.rustBrown,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarText: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: Fonts.header,
     fontWeight: '700',
     color: '#FFFFFF',
@@ -241,7 +258,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   displayName: {
-    fontSize: 17,
+    fontSize: 16,
     fontFamily: Fonts.header,
     fontWeight: '700',
     color: '#FFFFFF',
@@ -250,7 +267,10 @@ const styles = StyleSheet.create({
   emailText: {
     fontSize: 12,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
+  },
+  closeBtn: {
+    padding: 6,
   },
   statsRow: {
     flexDirection: 'row',
@@ -258,76 +278,86 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   streakBadge: {
-    backgroundColor: 'rgba(152, 84, 48, 0.2)',
-    borderColor: '#985430',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: ThemeColors.rustBrownSubtle,
+    borderColor: ThemeColors.rustBrown,
     borderWidth: 1,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 18,
   },
   xpBadge: {
-    backgroundColor: 'rgba(89, 134, 49, 0.2)',
-    borderColor: '#598631',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: ThemeColors.mustardYellowSubtle,
+    borderColor: ThemeColors.mustardYellow,
     borderWidth: 1,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
-    borderRadius: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 18,
   },
   badgeValue: {
-    fontSize: 11,
+    fontSize: 12,
     fontFamily: Fonts.headerSemiBold,
-    fontWeight: '600',
     color: '#FFFFFF',
   },
   divider: {
     height: 1,
-    backgroundColor: '#2A2A2A',
+    backgroundColor: ThemeColors.cardBorder,
     marginVertical: 16,
   },
   sectionHeader: {
     fontSize: 11,
     fontFamily: Fonts.headerSemiBold,
-    fontWeight: '600',
-    color: '#3797C9',
+    color: ThemeColors.mustardYellow,
     letterSpacing: 1,
     marginBottom: 12,
   },
   navList: {
-    gap: 4,
+    gap: 6,
   },
   navItem: {
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    borderRadius: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: TouchTarget.paddingVertical - 2,
+    paddingHorizontal: TouchTarget.paddingHorizontal - 8,
+    borderRadius: TouchTarget.borderRadius - 2,
   },
   navItemActive: {
-    backgroundColor: '#598631',
+    backgroundColor: ThemeColors.lightGreen,
   },
   navText: {
     fontSize: 15,
     fontFamily: Fonts.body,
-    color: '#CBD5E1',
+    color: '#E2E8F0',
   },
   navTextActive: {
     color: '#FFFFFF',
     fontFamily: Fonts.bodyBold,
     fontWeight: '700',
   },
+  logoutItem: {
+    marginTop: 10,
+  },
   drawerFooter: {
     paddingTop: 16,
     borderTopWidth: 1,
-    borderTopColor: '#2A2A2A',
+    borderTopColor: ThemeColors.cardBorder,
     alignItems: 'center',
   },
   footerText: {
     fontSize: 12,
     fontFamily: Fonts.headerSemiBold,
-    color: '#64748B',
+    color: ThemeColors.lightGreen,
   },
   footerSubtext: {
     fontSize: 10,
     fontFamily: Fonts.body,
-    color: '#475569',
+    color: ThemeColors.textMuted,
     marginTop: 2,
   },
 });

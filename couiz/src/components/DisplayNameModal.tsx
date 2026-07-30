@@ -11,11 +11,12 @@ import {
   Platform,
   Alert,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
-import { Fonts } from '../constants/theme';
+import { Fonts, SkoutTheme, ThemeColors, TouchTarget } from '../constants/theme';
 
 export const DisplayNameModal: React.FC = () => {
-  const { showDisplayNameModal, setShowDisplayNameModal, updateDisplayName, userProfile } = useAuth();
+  const { showDisplayNameModal, setShowDisplayNameModal, updateDisplayName, userProfile, completeOnboarding } = useAuth();
   const [name, setName] = useState<string>(userProfile?.display_name || '');
   const [submitting, setSubmitting] = useState<boolean>(false);
 
@@ -23,6 +24,7 @@ export const DisplayNameModal: React.FC = () => {
 
   const handleClose = () => {
     setShowDisplayNameModal(false);
+    completeOnboarding();
   };
 
   const handleSave = async () => {
@@ -63,23 +65,23 @@ export const DisplayNameModal: React.FC = () => {
       >
         <View style={styles.modalCard}>
           {/* Top Cancel (X) Close Button */}
-          <TouchableOpacity style={styles.closeButton} onPress={handleClose}>
-            <Text style={styles.closeButtonText}>✕</Text>
+          <TouchableOpacity style={styles.closeButton} onPress={handleClose} activeOpacity={0.8}>
+            <Feather name="x" size={18} color={ThemeColors.textMuted} />
           </TouchableOpacity>
 
           <View style={styles.iconBadge}>
-            <Text style={styles.iconText}>👤</Text>
+            <Feather name="user" size={26} color={ThemeColors.mustardYellow} />
           </View>
-          <Text style={styles.title}>Update Display Name</Text>
+          <Text style={styles.title}>Set Preferred Name</Text>
           <Text style={styles.subtitle}>
-            Set your custom profile name to personalize your learning experience.
+            Enter your preferred name to personalize your learning dashboard and certificates.
           </Text>
 
-          <Text style={styles.inputLabel}>Display Name</Text>
+          <Text style={styles.inputLabel}>Preferred Display Name</Text>
           <TextInput
             style={styles.textInput}
-            placeholder="e.g. Alex Dev"
-            placeholderTextColor="#64748B"
+            placeholder="e.g. Alex Developer"
+            placeholderTextColor="#94A3B8"
             value={name}
             onChangeText={setName}
             autoFocus
@@ -91,11 +93,15 @@ export const DisplayNameModal: React.FC = () => {
             style={[styles.saveButton, submitting && styles.disabledButton]}
             disabled={submitting}
             onPress={handleSave}
+            activeOpacity={0.8}
           >
             {submitting ? (
               <ActivityIndicator color="#FFFFFF" />
             ) : (
-              <Text style={styles.saveButtonText}>Save Display Name</Text>
+              <View style={styles.buttonRow}>
+                <Text style={styles.saveButtonText}>Save & Enter Dashboard</Text>
+                <Feather name="arrow-right" size={18} color="#FFFFFF" />
+              </View>
             )}
           </TouchableOpacity>
         </View>
@@ -116,11 +122,11 @@ const styles = StyleSheet.create({
     position: 'relative',
     width: '100%',
     maxWidth: 440,
-    backgroundColor: '#222222',
-    borderColor: '#333333',
+    backgroundColor: ThemeColors.darkGreen,
+    borderColor: ThemeColors.cardBorder,
     borderWidth: 1,
     borderRadius: 24,
-    padding: 24,
+    padding: 26,
     alignItems: 'center',
     ...Platform.select({
       web: { boxShadow: '0px 10px 20px rgba(0, 0, 0, 0.4)' },
@@ -137,38 +143,30 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 16,
     right: 16,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#161616',
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: ThemeColors.inputBg,
     borderWidth: 1,
-    borderColor: '#333333',
+    borderColor: ThemeColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
   },
-  closeButtonText: {
-    fontSize: 16,
-    color: '#94A3B8',
-    fontFamily: Fonts.headerBold,
-  },
   iconBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: 'rgba(152, 84, 48, 0.2)',
-    borderColor: '#985430',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: ThemeColors.mustardYellowSubtle,
+    borderColor: ThemeColors.mustardYellow,
     borderWidth: 1,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 14,
     marginTop: 8,
   },
-  iconText: {
-    fontSize: 26,
-  },
   title: {
-    fontSize: 20,
+    fontSize: 22,
     fontFamily: Fonts.header,
     fontWeight: '800',
     color: '#FFFFFF',
@@ -178,7 +176,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 20,
@@ -186,44 +184,40 @@ const styles = StyleSheet.create({
   inputLabel: {
     alignSelf: 'flex-start',
     fontSize: 12,
-    fontFamily: Fonts.headerSemiBold,
-    fontWeight: '700',
-    color: '#3797C9',
-    marginBottom: 6,
+    fontFamily: Fonts.headerBold,
+    color: ThemeColors.lightGreen,
+    marginBottom: 8,
     textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   textInput: {
     width: '100%',
-    backgroundColor: '#161616',
+    backgroundColor: ThemeColors.inputBg,
     borderWidth: 1.5,
-    borderColor: '#333333',
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 16,
+    borderColor: ThemeColors.cardBorder,
+    borderRadius: 14,
+    paddingHorizontal: TouchTarget.paddingHorizontal,
+    paddingVertical: TouchTarget.paddingVertical,
+    fontSize: 15,
     fontFamily: Fonts.body,
     color: '#FFFFFF',
     marginBottom: 20,
   },
   saveButton: {
     width: '100%',
-    backgroundColor: '#598631',
-    paddingVertical: 14,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.rustBrown,
+    paddingVertical: TouchTarget.paddingVertical,
+    paddingHorizontal: TouchTarget.paddingHorizontal,
+    borderRadius: TouchTarget.borderRadius,
     alignItems: 'center',
-    ...Platform.select({
-      web: { boxShadow: '0px 4px 12px rgba(89, 134, 49, 0.3)' },
-      default: {
-        shadowColor: '#598631',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 8,
-        elevation: 3,
-      },
-    }),
   },
   disabledButton: {
     opacity: 0.7,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
   saveButtonText: {
     color: '#FFFFFF',

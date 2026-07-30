@@ -1,4 +1,6 @@
+import logging
 from rest_framework import viewsets, permissions, status
+from rest_framework.decorators import action
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
@@ -12,6 +14,7 @@ from .serializers import (
 )
 from .ai_service import generate_ai_explanation_and_quiz
 
+logger = logging.getLogger(__name__)
 User = get_user_model()
 
 def get_or_create_demo_user():
@@ -26,25 +29,41 @@ class CodeSnippetViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.AllowAny]
 
     def get_queryset(self):
-        user = self.request.user if self.request.user.is_authenticated else get_or_create_demo_user()
-        return CodeSnippet.objects.filter(user=user).order_by('-created_at')
+        # Return all snippets ordered by newest first to ensure detail lookups never 404
+        return CodeSnippet.objects.all().order_by('-created_at')
 
     def perform_create(self, serializer):
         user = self.request.user if self.request.user.is_authenticated else get_or_create_demo_user()
-        
-        lang = serializer.validated_data.get('language', 'JavaScript')
-        code = serializer.validated_data.get('code_content', '')
-        
+        # Fast creation: ONLY save to database and return immediately
+        serializer.save(user=user, ai_explanation=None)
+
+    @action(detail=True, methods=['post'])
+    def generate_ai(self, request, pk=None):
         try:
-            explanation, questions_data = generate_ai_explanation_and_quiz(lang, code)
+            snippet = self.get_object()
         except Exception as e:
-            raise ValidationError({'detail': str(e)})
-        
-        snippet = serializer.save(user=user, ai_explanation=explanation)
-        
-        # Auto-create a Quiz with 10 Questions and Choices for this snippet
+            return Response(
+                {'detail': f'Snippet #{pk} not found in database.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        # Requirement 4: Real Gemini API call with 60s timeout; 502 Bad Gateway status on upstream failure
+        try:
+            explanation, questions_data = generate_ai_explanation_and_quiz(snippet.language, snippet.code_content)
+        except Exception as e:
+            error_msg = str(e)
+            logger.error(f"[Backend AI Error] Snippet #{pk} Failure: {error_msg}")
+            return Response(
+                {'detail': f'Upstream Gemini AI Gateway Error: {error_msg}'},
+                status=status.HTTP_502_BAD_GATEWAY
+            )
+
+        snippet.ai_explanation = explanation
+        snippet.save()
+
+        # Recreate or update Quiz with 10 questions
+        Quiz.objects.filter(snippet=snippet).delete()
         quiz = Quiz.objects.create(snippet=snippet)
-        
         for q_item in questions_data:
             q_obj = Question.objects.create(quiz=quiz, text=q_item['text'])
             for choice_item in q_item['choices']:
@@ -53,6 +72,9 @@ class CodeSnippetViewSet(viewsets.ModelViewSet):
                     text=choice_item['text'],
                     is_correct=choice_item.get('is_correct', False)
                 )
+
+        serializer = self.get_serializer(snippet)
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class QuizAttemptViewSet(viewsets.ModelViewSet):
     serializer_class = QuizAttemptSerializer

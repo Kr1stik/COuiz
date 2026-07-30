@@ -11,12 +11,13 @@ import {
   ViewStyle,
   TextStyle,
 } from 'react-native';
+import { Feather } from '@expo/vector-icons';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { apiService } from '../services/api';
 import { Question } from '../types/api';
 import { useDrawer } from '../context/DrawerContext';
 import { useAuth } from '../context/AuthContext';
-import { Fonts } from '../constants/theme';
+import { Fonts, SkoutTheme, ThemeColors, TouchTarget } from '../constants/theme';
 
 export default function QuizScreen() {
   const router = useRouter();
@@ -122,14 +123,17 @@ export default function QuizScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.container}>
-        {/* Header Navigation & Top Bar */}
+        {/* Header Navigation & Top Bar with Feather Icons */}
         <View style={styles.topBar}>
           <View style={styles.leftNavGroup}>
-            <TouchableOpacity style={styles.hamburgerButton} onPress={toggleDrawer}>
-              <Text style={styles.hamburgerIcon}>☰</Text>
+            <TouchableOpacity style={styles.hamburgerButton} onPress={toggleDrawer} activeOpacity={0.8}>
+              <Feather name="menu" size={20} color={ThemeColors.lightGreen} />
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => router.back()}>
-              <Text style={styles.backLink}>← Exit Quiz</Text>
+            <TouchableOpacity onPress={() => router.back()} activeOpacity={0.8}>
+              <View style={styles.buttonRow}>
+                <Feather name="arrow-left" size={16} color={ThemeColors.lightGreen} />
+                <Text style={styles.backLink}>Exit Quiz</Text>
+              </View>
             </TouchableOpacity>
           </View>
           <Text style={styles.quizTitle}>Interactive Quiz</Text>
@@ -137,33 +141,40 @@ export default function QuizScreen() {
 
         {loading ? (
           <View style={styles.loadingContainer}>
-            <ActivityIndicator size="large" color="#598631" />
-            <Text style={styles.loadingText}>Fetching 5 quiz questions from backend API...</Text>
+            <ActivityIndicator size="large" color={ThemeColors.mustardYellow} />
+            <Text style={styles.loadingText}>Fetching quiz questions from database...</Text>
           </View>
         ) : questions.length === 0 ? (
-          /* Empty State when no questions exist */
+          /* Empty State */
           <View style={styles.emptyCard}>
+            <Feather name="help-circle" size={36} color={ThemeColors.lightGreen} style={{ marginBottom: 12 }} />
             <Text style={styles.emptyTitle}>No Quiz Questions Found</Text>
             <Text style={styles.emptySubtitle}>
-              Submit a new code snippet on the Dashboard to generate a dynamic 5-question AI quiz!
+              Submit a new code snippet on the Dashboard to generate a dynamic AI quiz!
             </Text>
-            <TouchableOpacity style={styles.doneButton} onPress={() => router.push('/')}>
+            <TouchableOpacity style={styles.doneButton} onPress={() => router.push('/')} activeOpacity={0.8}>
               <Text style={styles.doneButtonText}>Go to Dashboard</Text>
             </TouchableOpacity>
           </View>
         ) : isCompleted ? (
           /* Final Results Screen */
           <View style={styles.resultBox}>
-            <Text style={styles.resultEmoji}>
-              {finalScore >= 80 ? '🎉 Great Job!' : finalScore >= 50 ? '👍 Good Attempt!' : '💪 Keep Learning!'}
+            <View style={styles.awardBadge}>
+              <Feather name="award" size={32} color={ThemeColors.mustardYellow} />
+            </View>
+            <Text style={styles.resultTitle}>
+              {finalScore >= 80 ? 'Outstanding Job!' : finalScore >= 50 ? 'Good Attempt!' : 'Keep Learning!'}
             </Text>
             <Text style={styles.resultScoreTitle}>{finalScore}% Score</Text>
             <Text style={styles.resultSubtitle}>
               You earned <Text style={styles.xpHighlight}>+{earnedXp} XP</Text> for completing this quiz!
             </Text>
 
-            <TouchableOpacity style={styles.doneButton} onPress={() => router.push('/')}>
-              <Text style={styles.doneButtonText}>Complete & Back to Dashboard</Text>
+            <TouchableOpacity style={styles.doneButton} onPress={() => router.push('/')} activeOpacity={0.8}>
+              <View style={styles.buttonRow}>
+                <Text style={styles.doneButtonText}>Complete & Back to Dashboard</Text>
+                <Feather name="check" size={18} color="#FFFFFF" />
+              </View>
             </TouchableOpacity>
           </View>
         ) : (
@@ -205,6 +216,7 @@ export default function QuizScreen() {
                         key={choice.id}
                         style={optionStyle}
                         onPress={() => handleSelectChoice(choice.id)}
+                        activeOpacity={0.8}
                       >
                         <View style={badgeStyle}>
                           <Text style={styles.badgeText}>{letterBadge}</Text>
@@ -218,8 +230,11 @@ export default function QuizScreen() {
                 {/* Question Navigation Controls */}
                 <View style={styles.navigationRow}>
                   {currentIndex > 0 && (
-                    <TouchableOpacity style={styles.prevButton} onPress={handlePrev}>
-                      <Text style={styles.prevButtonText}>← Previous</Text>
+                    <TouchableOpacity style={styles.prevButton} onPress={handlePrev} activeOpacity={0.8}>
+                      <View style={styles.buttonRow}>
+                        <Feather name="arrow-left" size={16} color="#CBD5E1" />
+                        <Text style={styles.prevButtonText}>Previous</Text>
+                      </View>
                     </TouchableOpacity>
                   )}
 
@@ -231,8 +246,12 @@ export default function QuizScreen() {
                       ]}
                       disabled={!selectedChoiceId}
                       onPress={handleNext}
+                      activeOpacity={0.8}
                     >
-                      <Text style={styles.nextButtonText}>Next Question →</Text>
+                      <View style={styles.buttonRow}>
+                        <Text style={styles.nextButtonText}>Next Question</Text>
+                        <Feather name="arrow-right" size={16} color="#FFFFFF" />
+                      </View>
                     </TouchableOpacity>
                   ) : (
                     <TouchableOpacity
@@ -242,11 +261,15 @@ export default function QuizScreen() {
                       ]}
                       disabled={!selectedChoiceId || submitting}
                       onPress={handleFinishQuiz}
+                      activeOpacity={0.8}
                     >
                       {submitting ? (
                         <ActivityIndicator color="#FFFFFF" />
                       ) : (
-                        <Text style={styles.submitButtonText}>Finish & Submit Quiz</Text>
+                        <View style={styles.buttonRow}>
+                          <Text style={styles.submitButtonText}>Finish & Submit Quiz</Text>
+                          <Feather name="check-circle" size={18} color="#FFFFFF" />
+                        </View>
                       )}
                     </TouchableOpacity>
                   )}
@@ -263,14 +286,12 @@ export default function QuizScreen() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    width: '100%',
-    height: '100%',
-    backgroundColor: '#161616',
+    backgroundColor: ThemeColors.bgDark,
   },
   container: {
-    padding: 20,
+    padding: 24,
     width: '100%',
-    maxWidth: 1200,
+    maxWidth: 900,
     alignSelf: 'center',
     flexGrow: 1,
   },
@@ -282,28 +303,28 @@ const styles = StyleSheet.create({
     marginTop: 12,
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
   },
   emptyCard: {
-    backgroundColor: '#222222',
-    borderRadius: 16,
+    backgroundColor: ThemeColors.cardBg,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: '#333333',
-    padding: 30,
+    borderColor: ThemeColors.cardBorder,
+    padding: 32,
     alignItems: 'center',
     marginTop: 20,
   },
   emptyTitle: {
     fontSize: 18,
     fontFamily: Fonts.header,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
     marginBottom: 8,
   },
   emptySubtitle: {
     fontSize: 14,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
     textAlign: 'center',
     marginBottom: 20,
   },
@@ -311,7 +332,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 16,
+    marginBottom: 20,
   },
   leftNavGroup: {
     flexDirection: 'row',
@@ -319,28 +340,24 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   hamburgerButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 10,
-    backgroundColor: '#222222',
+    width: 44,
+    height: 44,
+    borderRadius: 14,
+    backgroundColor: ThemeColors.cardBg,
     borderWidth: 1,
-    borderColor: '#333333',
+    borderColor: ThemeColors.cardBorder,
     justifyContent: 'center',
     alignItems: 'center',
   },
-  hamburgerIcon: {
-    fontSize: 20,
-    color: '#3797C9',
-  },
   backLink: {
-    color: '#3797C9',
+    color: ThemeColors.lightGreen,
     fontSize: 15,
     fontFamily: Fonts.bodySemiBold,
   },
   quizTitle: {
     fontSize: 18,
     fontFamily: Fonts.header,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
   },
   progressSection: {
@@ -348,26 +365,28 @@ const styles = StyleSheet.create({
   },
   progressBarTrack: {
     height: 8,
-    backgroundColor: '#262626',
+    backgroundColor: ThemeColors.inputBg,
     borderRadius: 4,
     overflow: 'hidden',
     marginBottom: 6,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#598631',
+    backgroundColor: ThemeColors.lightGreen,
   },
   progressText: {
     fontSize: 12,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
     fontFamily: Fonts.bodySemiBold,
     textAlign: 'right',
   },
   questionCard: {
-    backgroundColor: '#222222',
-    borderRadius: 16,
-    padding: 20,
-    borderColor: '#333333',
+    backgroundColor: ThemeColors.cardBg,
+    borderRadius: 18,
+    padding: 24,
+    borderColor: ThemeColors.cardBorder,
     borderWidth: 1,
   },
   questionText: {
@@ -376,36 +395,39 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: '#FFFFFF',
     lineHeight: 26,
-    marginBottom: 20,
+    marginBottom: 22,
   },
   optionsContainer: {
-    gap: 12,
+    gap: 14,
     marginBottom: 24,
   },
   optionCard: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#161616',
-    borderColor: '#333333',
+    backgroundColor: ThemeColors.inputBg,
+    borderColor: ThemeColors.cardBorder,
     borderWidth: 1.5,
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 14,
+    padding: TouchTarget.paddingHorizontal - 4,
     gap: 12,
   },
   optionSelected: {
-    borderColor: '#598631',
-    backgroundColor: 'rgba(89, 134, 49, 0.15)',
+    borderColor: ThemeColors.lightGreen,
+    backgroundColor: ThemeColors.lightGreenSubtle,
   },
   optionBadge: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: '#262626',
+    backgroundColor: ThemeColors.cardBg,
     justifyContent: 'center',
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
   },
   optionBadgeSelected: {
-    backgroundColor: '#598631',
+    backgroundColor: ThemeColors.lightGreen,
+    borderColor: ThemeColors.lightGreen,
   },
   badgeText: {
     fontSize: 14,
@@ -431,10 +453,12 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   prevButton: {
-    backgroundColor: '#262626',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.inputBg,
+    paddingVertical: TouchTarget.paddingVertical - 2,
+    paddingHorizontal: TouchTarget.paddingHorizontal - 4,
+    borderRadius: TouchTarget.borderRadius - 2,
+    borderWidth: 1,
+    borderColor: ThemeColors.cardBorder,
   },
   prevButtonText: {
     color: '#CBD5E1',
@@ -442,10 +466,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   nextButton: {
-    backgroundColor: '#598631',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.lightGreen,
+    paddingVertical: TouchTarget.paddingVertical - 2,
+    paddingHorizontal: TouchTarget.paddingHorizontal - 4,
+    borderRadius: TouchTarget.borderRadius - 2,
     marginLeft: 'auto',
   },
   nextButtonText: {
@@ -455,10 +479,10 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
   submitButton: {
-    backgroundColor: '#598631',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.rustBrown,
+    paddingVertical: TouchTarget.paddingVertical - 2,
+    paddingHorizontal: TouchTarget.paddingHorizontal - 4,
+    borderRadius: TouchTarget.borderRadius - 2,
     marginLeft: 'auto',
   },
   submitButtonText: {
@@ -471,50 +495,66 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   resultBox: {
-    backgroundColor: '#222222',
-    borderRadius: 16,
-    borderColor: '#333333',
+    backgroundColor: ThemeColors.cardBg,
+    borderRadius: 18,
+    borderColor: ThemeColors.cardBorder,
     borderWidth: 1,
-    padding: 30,
+    padding: 32,
     alignItems: 'center',
     marginTop: 20,
   },
-  resultEmoji: {
+  awardBadge: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    backgroundColor: ThemeColors.mustardYellowSubtle,
+    borderWidth: 1,
+    borderColor: ThemeColors.mustardYellow,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+  },
+  resultTitle: {
     fontSize: 22,
     fontFamily: Fonts.header,
-    fontWeight: '700',
+    fontWeight: '800',
     color: '#FFFFFF',
-    marginBottom: 8,
+    marginBottom: 6,
   },
   resultScoreTitle: {
-    fontSize: 32,
+    fontSize: 34,
     fontFamily: Fonts.header,
     fontWeight: '800',
-    color: '#598631',
+    color: ThemeColors.mustardYellow,
     marginBottom: 8,
   },
   resultSubtitle: {
     fontSize: 15,
     fontFamily: Fonts.body,
-    color: '#94A3B8',
+    color: ThemeColors.textMuted,
     textAlign: 'center',
     marginBottom: 24,
   },
   xpHighlight: {
-    color: '#598631',
+    color: ThemeColors.mustardYellow,
     fontFamily: Fonts.bodyBold,
     fontWeight: '700',
   },
   doneButton: {
-    backgroundColor: '#985430',
-    paddingVertical: 14,
-    paddingHorizontal: 24,
-    borderRadius: 12,
+    backgroundColor: ThemeColors.rustBrown,
+    paddingVertical: TouchTarget.paddingVertical,
+    paddingHorizontal: TouchTarget.paddingHorizontal,
+    borderRadius: TouchTarget.borderRadius,
   },
   doneButtonText: {
     color: '#FFFFFF',
     fontFamily: Fonts.header,
     fontWeight: '700',
     fontSize: 15,
+  },
+  buttonRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
 });

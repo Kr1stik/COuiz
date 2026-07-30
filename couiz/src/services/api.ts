@@ -35,10 +35,10 @@ export const clearAuthToken = () => {
   authToken = null;
 };
 
-// Create Axios Instance with 30,000ms (30 second) timeout for Gemini AI generation
+// Create Axios Instance with 60,000ms (1 minute) timeout for Gemini AI generation
 const apiClient: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
     Accept: 'application/json',
@@ -109,6 +109,17 @@ export const apiService = {
    */
   async createSnippet(data: CreateSnippetDTO): Promise<CodeSnippet> {
     const response = await apiClient.post<CodeSnippet>('/snippets/', data);
+    return response.data;
+  },
+
+  /**
+   * Explicitly trigger Gemini API generation for a specific snippet.
+   * Requirement 5: Increased network timeout to 60,000ms (1 minute) specifically for AI generation.
+   */
+  async generateSnippetAI(id: number): Promise<CodeSnippet> {
+    const response = await apiClient.post<CodeSnippet>(`/snippets/${id}/generate_ai/`, {}, {
+      timeout: 60000,
+    });
     return response.data;
   },
 
